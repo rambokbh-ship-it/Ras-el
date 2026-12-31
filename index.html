@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071b13">
+  <title>ras-el — music & community</title>
+  <style>
+    :root{--bg:#071b13;--panel:#10291e;--panel2:#173829;--green:#1ed760;--text:#f3fff7;--muted:#a7c2b1;--line:#254536}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 75% 0,#173e2b 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Arial,sans-serif}
+    button,input{font:inherit}button{cursor:pointer;border:0;border-radius:999px;padding:10px 16px;font-weight:700;background:var(--green);color:#052010}button:disabled{opacity:.45;cursor:not-allowed}
+    .app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh;padding-bottom:100px}.side{padding:26px 18px;background:#06150f;border-right:1px solid var(--line);position:sticky;top:0;height:100vh}
+    .logo{font-size:28px;font-weight:900;letter-spacing:-1.5px;margin:0 0 30px}.logo span{color:var(--green)}.nav{display:grid;gap:8px}.nav a{color:var(--muted);text-decoration:none;padding:10px 12px;border-radius:10px}.nav a:hover,.nav a.active{background:var(--panel2);color:white}
+    .side-note{position:absolute;bottom:22px;left:18px;right:18px;color:var(--muted);font-size:12px}
+    main{padding:28px;max-width:1250px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+    h1{font-size:clamp(28px,4vw,46px);line-height:1.1;margin:14px 0 8px;letter-spacing:-1.5px}.muted{color:var(--muted)}.pill{border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:var(--muted);font-size:13px}
+    .hero{background:linear-gradient(120deg,#174c31,#0d2419 75%);border:1px solid #286342;border-radius:22px;padding:28px;margin:24px 0;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+    .hero p{max-width:580px;color:#d4ebdc}.section{margin:28px 0}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.section h2{margin:0 0 14px;font-size:22px}
+    .searchbar{display:flex;gap:10px;max-width:650px;width:100%}.searchbar input,.field{width:100%;background:#0b2117;border:1px solid var(--line);border-radius:12px;padding:13px;color:white;outline:none}.searchbar input:focus,.field:focus{border-color:var(--green)}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:15px}.track{background:var(--panel);padding:12px;border:1px solid var(--line);border-radius:15px;min-width:0}.track img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:#183b2a}.track h3{font-size:15px;margin:10px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.track p{font-size:13px;color:var(--muted);margin:0 0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.track-actions{display:flex;gap:7px;flex-wrap:wrap}.track-actions button{font-size:12px;padding:8px 11px}.secondary{background:#254b37;color:#eaffef}.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+    .columns{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;min-width:0}.panel h2{margin:0 0 12px}
+    .row{display:flex;gap:10px;align-items:center}.row>*{min-width:0}.profile-line{display:flex;align-items:center;gap:12px}.avatar{width:42px;height:42px;border-radius:50%;background:#28563c;display:grid;place-items:center;font-weight:900;object-fit:cover}
+    .chat-log{height:280px;overflow:auto;display:flex;flex-direction:column-reverse;gap:10px;padding:6px 2px}.msg{background:#0b2117;padding:9px 12px;border-radius:12px;overflow-wrap:anywhere}.msg strong{color:#a8f5bf}.msg small{display:block;color:var(--muted);font-size:11px}
+    .chat-form{display:flex;gap:8px;margin-top:10px}.chat-form input{flex:1;min-width:0}.status{font-size:13px;color:var(--muted);min-height:20px;margin-top:8px}.error{color:#ffb4b4}.success{color:#a8f5bf}
+    .player{position:fixed;bottom:0;left:0;right:0;background:#06150f;border-top:1px solid var(--line);padding:12px 20px;display:grid;grid-template-columns:minmax(150px,1fr) auto minmax(150px,1fr);align-items:center;gap:15px;z-index:5}
+    .now{display:flex;align-items:center;gap:10px;min-width:0}.now img{width:48px;height:48px;border-radius:7px;object-fit:cover;background:#173829}.now div{min-width:0}.now strong,.now span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.now span{font-size:12px;color:var(--muted)}
+    .controls{display:flex;align-items:center;gap:10px}.controls button{padding:9px 13px}.player-right{text-align:right;color:var(--muted);font-size:12px}
+    .empty{border:1px dashed var(--line);border-radius:14px;padding:22px;color:var(--muted);text-align:center;grid-column:1/-1}
+    footer{color:var(--muted);font-size:12px;margin:30px 0 10px}
+    @media(max-width:800px){.app{grid-template-columns:1fr}.side{height:auto;position:static;padding:12px 16px;border-right:0;border-bottom:1px solid var(--line)}.logo{margin:0;font-size:24px}.nav{display:flex;overflow:auto;margin-top:8px}.nav a{white-space:nowrap}.side-note{display:none}main{padding:18px}.columns{grid-template-columns:1fr}.player{grid-template-columns:1fr auto;padding:9px 12px}.player-right{display:none}.now img{width:40px;height:40px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo">ras-<span>el</span></div>
+    <nav class="nav">
+      <a class="active" href="#home">⌂ Home</a>
+      <a href="#discover">♫ Discover</a>
+      <a href="#community">◎ Community</a>
+      <a href="#profile">◉ Profile</a>
+    </nav>
+    <div class="side-note">A music space made for discovery, playlists and conversations.</div>
+  </aside>
+
+  <main id="home">
+    <div class="top">
+      <div><div class="pill">YOUR MUSIC COMMUNITY</div><h1>Find your next<br>favourite sound.</h1><div class="muted">Discover music and share what you love.</div></div>
+      <div class="row"><span id="authStatus" class="pill">Connecting…</span><button id="spotifyLogin">Connect Spotify</button></div>
+    </div>
+    <section class="hero">
+      <div><div class="pill">WELCOME TO RAS-EL</div><h2>Music brings people together.</h2><p>Search Spotify's catalog, play music with Spotify's supported browser player, and talk with the ras-el community.</p></div>
+      <button id="connectPlayer" class="secondary">Enable web player</button>
+    </section>
+
+    <section class="section" id="discover">
+      <div class="section-head"><h2>Discover music</h2><span class="muted">Powered by Spotify</span></div>
+      <form id="searchForm" class="searchbar"><input id="searchInput" placeholder="Search songs or artists…" maxlength="100"><button type="submit">Search</button></form>
+      <div id="searchStatus" class="status">Connect Spotify to search the catalog.</div>
+      <div id="results" class="grid"></div>
+    </section>
+
+    <section class="columns section" id="community">
+      <div class="panel">
+        <h2>Community chat</h2>
+        <div class="muted">Be respectful. Don't post private information.</div>
+        <div id="chatLog" class="chat-log"><div class="empty">Loading community chat…</div></div>
+        <form id="chatForm" class="chat-form"><input id="chatInput" class="field" maxlength="500" placeholder="Write a message…" autocomplete="off"><button type="submit">Send</button></form>
+        <div id="chatStatus" class="status"></div>
+      </div>
+      <div class="panel" id="profile">
+        <h2>Your profile</h2>
+        <div class="profile-line"><div id="avatar" class="avatar">R</div><div><strong id="profileName">New listener</strong><div class="muted" id="profileId">Sign in to Firebase…</div></div></div>
+        <form id="profileForm" style="margin-top:16px;display:grid;gap:10px">
+          <label>Display name<input id="username" class="field" maxlength="24" minlength="3" placeholder="Choose a name"></label>
+          <label>Avatar image URL (optional)<input id="photoURL" class="field" type="url" maxlength="500" placeholder="https://…"></label>
+          <button type="submit">Save profile</button>
+        </form>
+        <div id="profileStatus" class="status"></div>
+        <p class="muted" style="font-size:12px">This starter uses anonymous Firebase sign-in. Your browser remembers the anonymous account unless its site data is cleared.</p>
+      </div>
+    </section>
+    <footer>Spotify is a separate service. ras-el does not host or redistribute Spotify audio. Use Spotify under its own terms.</footer>
+  </main>
+</div>
+
+<div class="player">
+  <div class="now"><img id="nowImage" alt="" src=""><div><strong id="nowTitle">Nothing playing</strong><span id="nowArtist">Choose a track from search</span></div></div>
+  <div class="controls"><button id="previous" class="secondary" title="Previous">|◀</button><button id="togglePlay" title="Play or pause">▶</button><button id="next" class="secondary" title="Next">▶|</button></div>
+  <div class="player-right" id="playerStatus">Spotify player not connected</div>
+</div>
+
+<!-- Firebase compat SDKs: keep these versions aligned if you upgrade Firebase. -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+/* ========= 1. ADD YOUR FIREBASE WEB CONFIG HERE ========= */
+const firebaseConfig = {
+  apiKey: "YOUR_FIREBASE_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+  appId: "YOUR_FIREBASE_APP_ID"
+};
+
+/* ========= 2. ADD YOUR SPOTIFY CLIENT ID + REDIRECT URI =========
+   Create a Spotify app, then register the exact URL of this page.
+   Example local URL: http://127.0.0.1:5500/index.html
+*/
+const SPOTIFY_CLIENT_ID = "YOUR_SPOTIFY_CLIENT_ID";
+const SPOTIFY_REDIRECT_URI = window.location.origin + window.location.pathname;
+const SPOTIFY_SCOPES = [
+  "streaming",
+  "user-read-email",
+  "user-read-private",
+  "user-read-playback-state",
+  "user-modify-playback-state"
+].join(" ");
+
+const $ = (id) => document.getElementById(id);
+let auth, db, currentUser = null, currentProfile = { username: "Listener" };
+let spotifyToken = null, spotifyExpiry = 0, spotifyPlayer = null, spotifyDeviceId = null;
+let tracks = [], currentTrackIndex = -1, unsubscribeChat = null;
+
+/* ========= FIREBASE ========= */
+function firebaseConfigured() {
+  return firebaseConfig.apiKey !== "YOUR_FIREBASE_API_KEY" &&
+         firebaseConfig.projectId !== "YOUR_PROJECT_ID";
+}
+if (firebaseConfigured()) {
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth();
+  db = firebase.firestore();
+  auth.signInAnonymously().catch(err => setStatus("authStatus", err.message, true));
+  auth.onAuthStateChanged(async user => {
+    currentUser = user;
+    if (!user) return;
+    $("authStatus").textContent = "Community connected";
+    $("profileId").textContent = "Member ID: " + user.uid.slice(0, 8);
+    await loadProfile();
+    listenToChat();
+  });
+} else {
+  $("authStatus").textContent = "Firebase setup needed";
+  setStatus("chatStatus", "Add your Firebase config in index.html to enable profiles and chat.", true);
+  setStatus("profileStatus", "Firebase is not configured yet.", true);
+}
+
+function setStatus(id, message, isError=false) {
+  const el = $(id); el.textContent = message;
+  el.className = "status" + (isError ? " error" : " success");
+}
+function safeText(value, max=500) { return String(value || "").trim().slice(0,max); }
+
+async function loadProfile() {
+  const ref = db.collection("profiles").doc(currentUser.uid);
+  const snap = await ref.get();
+  if (snap.exists) currentProfile = snap.data();
+  else {
+    currentProfile = { username: "Listener-" + currentUser.uid.slice(0,4), photoURL: "" };
+    await ref.set({...currentProfile, updatedAt: firebase.firestore.FieldValue.serverTimestamp()});
+  }
+  $("username").value = currentProfile.username || "";
+  $("photoURL").value = currentProfile.photoURL || "";
+  renderProfile();
+}
+function renderProfile() {
+  $("profileName").textContent = currentProfile.username || "Listener";
+  const url = currentProfile.photoURL || "";
+  const hasImage = /^https:\/\//i.test(url);
+  const el = document.createElement(hasImage ? "img" : "div");
+  el.id = "avatar"; el.className = "avatar";
+  if (hasImage) { el.src = url; el.alt = "Profile avatar"; }
+  else el.textContent = (currentProfile.username || "R").charAt(0).toUpperCase();
+  $("avatar").replaceWith(el);
+}
+$("profileForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!currentUser) return setStatus("profileStatus", "Firebase is not connected.", true);
+  const username = safeText($("username").value,24);
+  const photoURL = safeText($("photoURL").value,500);
+  if (username.length < 3) return setStatus("profileStatus","Display name must be at least 3 characters.",true);
+  if (photoURL && !/^https:\/\//i.test(photoURL)) return setStatus("profileStatus","Avatar URL must start with https://",true);
+  try {
+    currentProfile = {username, photoURL};
+    await db.collection("profiles").doc(currentUser.uid).set({
+      username, photoURL, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, {merge:true});
+    renderProfile(); setStatus("profileStatus","Profile saved.");
+  } catch(err) { setStatus("profileStatus",err.message,true); }
+});
+
+/* ========= FIREBASE REAL-TIME CHAT ========= */
+function listenToChat() {
+  if (unsubscribeChat) unsubscribeChat();
+  unsubscribeChat = db.collection("messages").orderBy("createdAt","desc").limit(50)
+    .onSnapshot(snapshot => {
+      const log = $("chatLog"); log.replaceChildren();
+      if (snapshot.empty) { const empty=document.createElement("div"); empty.className="empty"; empty.textContent="No messages yet. Start the conversation!"; log.append(empty); return; }
+      snapshot.forEach(doc => {
+        const m = doc.data(), item=document.createElement("div"); item.className="msg";
+        const name=document.createElement("strong"); name.textContent=safeText(m.username,24);
+        const body=document.createElement("div"); body.textContent=safeText(m.text,500);
+        const time=document.createElement("small"); time.textContent=m.createdAt?.toDate ? m.createdAt.toDate().toLocaleString() : "Just now";
+        item.append(name,body,time); log.append(item);
+      });
+    }, err => setStatus("chatStatus",err.message,true));
+}
+$("chatForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const text = safeText($("chatInput").value,500);
+  if (!text) return;
+  if (!currentUser) return setStatus("chatStatus","Connect Firebase before chatting.",true);
+  $("chatInput").value = "";
+  try {
+    await db.collection("messages").add({
+      uid: currentUser.uid, username: safeText(currentProfile.username,24), text,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    setStatus("chatStatus","Message sent.");
+  } catch(err) { setStatus("chatStatus",err.message,true); $("chatInput").value=text; }
+});
+
+/* ========= SPOTIFY PKCE LOGIN ========= */
+function randomString(length=64) {
+  const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
+  const bytes=new Uint8Array(length); crypto.getRandomValues(bytes);
+  return Array.from(bytes,b=>chars[b % chars.length]).join("");
+}
+function base64url(buffer) {
+  return btoa(String.fromCharCode(...new Uint8Array(buffer))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+async function makeChallenge(verifier) {
+  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier));
+  return base64url(digest);
+}
+$("spotifyLogin").addEventListener("click", async () => {
+  if (SPOTIFY_CLIENT_ID.startsWith("YOUR_")) return setStatus("searchStatus","Add your Spotify Client ID first.",true);
+  try {
+    const verifier=randomString(64), state=randomString(24), challenge=await makeChallenge(verifier);
+    sessionStorage.setItem("spotify_verifier",verifier);
+    sessionStorage.setItem("spotify_state",state);
+    const params=new URLSearchParams({
+      client_id:SPOTIFY_CLIENT_ID, response_type:"code", redirect_uri:SPOTIFY_REDIRECT_URI,
+      scope:SPOTIFY_SCOPES, code_challenge_method:"S256", code_challenge:challenge, state
+    });
+    window.location.assign("https://accounts.spotify.com/authorize?"+params.toString());
+  } catch(err) { setStatus("searchStatus","Could not start Spotify login: "+err.message,true); }
+});
+async function spotifyCallback() {
+  const params=new URLSearchParams(location.search), code=params.get("code"), returnedState=params.get("state");
+  if (!code) return;
+  const expected=sessionStorage.getItem("spotify_state"), verifier=sessionStorage.getItem("spotify_verifier");
+  history.replaceState({},document.title,SPOTIFY_REDIRECT_URI);
+  if (!expected || returnedState !== expected || !verifier) {
+    setStatus("searchStatus","Spotify sign-in check failed. Please connect again.",true); return;
+  }
+  try {
+    const body=new URLSearchParams({
+      client_id:SPOTIFY_CLIENT_ID, grant_type:"authorization_code", code,
+      redirect_uri:SPOTIFY_REDIRECT_URI, code_verifier:verifier
+    });
+    const response=await fetch("https://accounts.spotify.com/api/token",{
+      method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body
+    });
+    const data=await response.json();
+    if (!response.ok) throw new Error(data.error_description || data.error || "Token request failed");
+    saveSpotifyTokens(data);
+    setStatus("searchStatus","Spotify connected. Search for a track.");
+    $("spotifyLogin").textContent="Spotify connected";
+    initSpotifyPlayer();
+  } catch(err) { setStatus("searchStatus","Spotify sign-in failed: "+err.message,true); }
+  finally { sessionStorage.removeItem("spotify_verifier"); sessionStorage.removeItem("spotify_state"); }
+}
+function saveSpotifyTokens(data) {
+  spotifyToken=data.access_token;
+  spotifyExpiry=Date.now()+(Number(data.expires_in || 3600)-60)*1000;
+  sessionStorage.setItem("spotify_access_token",spotifyToken);
+  sessionStorage.setItem("spotify_expiry",String(spotifyExpiry));
+  if (data.refresh_token) sessionStorage.setItem("spotify_refresh_token",data.refresh_token);
+}
+async function getSpotifyToken() {
+  if (!spotifyToken) {
+    spotifyToken=sessionStorage.getItem("spotify_access_token");
+    spotifyExpiry=Number(sessionStorage.getItem("spotify_expiry") || 0);
+  }
+  if (spotifyToken && Date.now()<spotifyExpiry) return spotifyToken;
+  const refresh=sessionStorage.getItem("spotify_refresh_token");
+  if (!refresh) throw new Error("Connect Spotify again.");
+  const response=await fetch("https://accounts.spotify.com/api/token",{
+    method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
+    body:new URLSearchParams({client_id:SPOTIFY_CLIENT_ID,grant_type:"refresh_token",refresh_token:refresh})
+  });
+  const data=await response.json();
+  if (!response.ok) { sessionStorage.clear(); spotifyToken=null; throw new Error("Spotify session expired. Connect again."); }
+  saveSpotifyTokens(data); return spotifyToken;
+}
+async function spotifyFetch(url, options={}) {
+  const token=await getSpotifyToken();
+  const response=await fetch(url,{...options,headers:{...(options.headers||{}),Authorization:"Bearer "+token,"Content-Type":"application/json"}});
+  if (response.status===401) { sessionStorage.removeItem("spotify_access_token"); spotifyToken=null; throw new Error("Spotify session expired. Connect again."); }
+  const raw=await response.text();
+  let data=null;
+  try { data=raw ? JSON.parse(raw) : null; } catch { /* some player replies are not JSON */ }
+  if (!response.ok) throw new Error(data?.error?.message || "Spotify request failed ("+response.status+")");
+  return data;
+}
+
+/* ========= SPOTIFY SEARCH + TRACK CARDS ========= */
+$("searchForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const query=safeText($("searchInput").value,100);
+  if (!query) return;
+  try {
+    setStatus("searchStatus","Searching Spotify…");
+    const data=await spotifyFetch("https://api.spotify.com/v1/search?"+new URLSearchParams({q:query,type:"track",limit:"10"}));
+    tracks=data.tracks?.items || []; renderTracks(tracks);
+    setStatus("searchStatus",tracks.length ? tracks.length+" tracks found." : "No tracks found.");
+  } catch(err) { setStatus("searchStatus",err.message,true); }
+});
+function renderTracks(items) {
+  const root=$("results"); root.replaceChildren();
+  if (!items.length) { const empty=document.createElement("div"); empty.className="empty"; empty.textContent="Search for a song or artist to see results."; root.append(empty); return; }
+  items.forEach((track,index) => {
+    const card=document.createElement("article"); card.className="track";
+    const img=document.createElement("img"); img.alt="Album artwork";
+    img.src=track.album?.images?.[1]?.url || track.album?.images?.[0]?.url || "";
+    const title=document.createElement("h3"); title.textContent=track.name;
+    const artist=document.createElement("p"); artist.textContent=(track.artists||[]).map(a=>a.name).join(", ");
+    const actions=document.createElement("div"); actions.className="track-actions";
+    const play=document.createElement("button"); play.textContent="Play"; play.addEventListener("click",()=>playTrack(index));
+    const open=document.createElement("button"); open.className="secondary"; open.textContent="Open Spotify";
+    open.addEventListener("click",()=>window.open(track.external_urls.spotify,"_blank","noopener,noreferrer"));
+    actions.append(play,open); card.append(img,title,artist,actions); root.append(card);
+  });
+}
+
+/* ========= SPOTIFY WEB PLAYBACK SDK ========= */
+window.onSpotifyWebPlaybackSDKReady = () => {
+  // SDK is ready; a player is created after Spotify login.
+  if (spotifyToken) initSpotifyPlayer();
+};
+function initSpotifyPlayer() {
+  if (!window.Spotify || spotifyPlayer) return;
+  spotifyPlayer=new Spotify.Player({
+    name:"ras-el Web Player",
+    getOAuthToken:cb=>getSpotifyToken().then(cb).catch(err=>setStatus("playerStatus",err.message,true)),
+    volume:0.65
+  });
+  spotifyPlayer.addListener("ready",({device_id})=>{
+    spotifyDeviceId=device_id; $("playerStatus").textContent="Spotify player ready";
+  });
+  spotifyPlayer.addListener("not_ready",()=>{spotifyDeviceId=null;$("playerStatus").textContent="Player disconnected";});
+  spotifyPlayer.addListener("player_state_changed",state=>{
+    if (!state) return;
+    const current=state.track_window.current_track;
+    $("nowTitle").textContent=current.name;
+    $("nowArtist").textContent=current.artists.map(a=>a.name).join(", ");
+    $("nowImage").src=current.album.images?.[0]?.url || "";
+    $("togglePlay").textContent=state.paused ? "▶" : "Ⅱ";
+  });
+  spotifyPlayer.addListener("initialization_error",e=>setStatus("playerStatus",e.message,true));
+  spotifyPlayer.addListener("authentication_error",e=>setStatus("playerStatus",e.message,true));
+  spotifyPlayer.addListener("account_error",e=>setStatus("playerStatus",e.message,true));
+  spotifyPlayer.connect().then(ok=>{
+    if (!ok) setStatus("playerStatus","Could not connect player.",true);
+  });
+}
+$("connectPlayer").addEventListener("click", async()=>{
+  try {
+    await getSpotifyToken();
+    initSpotifyPlayer();
+    setStatus("playerStatus","Connecting player…");
+    if (spotifyPlayer?.activateElement) await spotifyPlayer.activateElement();
+  } catch(err) { setStatus("playerStatus",err.message,true); }
+});
+async function playTrack(index) {
+  if (!tracks[index]) return;
+  try {
+    await getSpotifyToken();
+    if (!spotifyPlayer) initSpotifyPlayer();
+    if (!spotifyDeviceId) {
+      setStatus("playerStatus","Enable web player and wait until it is ready.",true); return;
+    }
+    currentTrackIndex=index;
+    await spotifyFetch("https://api.spotify.com/v1/me/player/play?device_id="+encodeURIComponent(spotifyDeviceId),{
+      method:"PUT",body:JSON.stringify({uris:[tracks[index].uri]})
+    });
+    $("nowTitle").textContent=tracks[index].name;
+    $("nowArtist").textContent=tracks[index].artists.map(a=>a.name).join(", ");
+    $("nowImage").src=tracks[index].album?.images?.[0]?.url || "";
+    setStatus("playerStatus","Playing with Spotify.");
+  } catch(err) { setStatus("playerStatus",err.message,true); }
+}
+$("togglePlay").addEventListener("click",async()=>{
+  try { if (!spotifyPlayer) throw new Error("Connect Spotify and enable the player first."); await spotifyPlayer.togglePlay(); }
+  catch(err){setStatus("playerStatus",err.message,true);}
+});
+$("next").addEventListener("click",()=>{if(tracks.length)playTrack((currentTrackIndex+1)%tracks.length);});
+$("previous").addEventListener("click",()=>{if(tracks.length)playTrack((currentTrackIndex-1+tracks.length)%tracks.length);});
+
+/* ========= STARTUP ========= */
+(async()=>{
+  if (sessionStorage.getItem("spotify_access_token")) {
+    spotifyToken=sessionStorage.getItem("spotify_access_token");
+    spotifyExpiry=Number(sessionStorage.getItem("spotify_expiry")||0);
+    $("spotifyLogin").textContent="Spotify connected";
+    if (Date.now()<spotifyExpiry) initSpotifyPlayer();
+  }
+  await spotifyCallback();
+})();
+</script>
+<script src="https://sdk.scdn.co/spotify-player.js"></script>
+</body>
+</html>
